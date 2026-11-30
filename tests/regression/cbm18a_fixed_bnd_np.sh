@@ -16,8 +16,9 @@
 #
 # More than one process needs a distributed LU inside PETSc (MUMPS or
 # SuperLU_DIST); without one EPSSolve aborts with "Could not locate a solver
-# type for factorization type LU and matrix type mpibaij". The row is
-# therefore opt-in: -DPB3D_TEST_MPI_REGRESSION=ON (see Documentation/testing.md).
+# type for factorization type LU and matrix type mpibaij". The rows are
+# therefore on by default only when PETSc has one; -DPB3D_TEST_MPI_REGRESSION=ON
+# or OFF overrides that (see Documentation/testing.md).
 set -u
 
 PB3D_EXE=$1

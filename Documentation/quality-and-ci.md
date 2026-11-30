@@ -132,9 +132,10 @@ counter counts unique source locations (`file:line:column`) in `Modules/`,
 before each diagnostic: a location warned about several times, or compiled
 into both `pb3d_core` and `pb3d_modules`, counts once, and `tests/` and
 `Libraries/` do not count. The baseline (`.github/warnings-baseline.txt`)
-is **74**: 63 `-Wmaybe-uninitialized` (mostly gfortran -O3 false positives;
-a case-by-case review is future work) and 11 `-Wunused-dummy-argument`
-(interface-constrained). The `fullstack` CI job fails if the count *rises*
+is **62** (master bfaac8b, 27 November 2026): 48 `-Wmaybe-uninitialized`
+(mostly gfortran -O3 false positives; a case-by-case review is future work),
+11 `-Wunused-dummy-argument` (interface-constrained), 2 `-Wcompare-reals` and
+1 `-Wfunction-elimination`. The `fullstack` CI job fails if the count *rises*
 and asks for the baseline to be lowered when it falls — a pure ratchet; the
 test step runs regardless, so a ratchet failure never hides a test result.
 
@@ -153,7 +154,7 @@ and gated** since 2026-07: the type-specific intrinsics (`DSQRT`, `DLOG`,
 forms, verified against the mpmath-pinned `dtorh` unit tests. Next
 category: `C003` (`external` procedures, 45).
 
-### 4.5 Multi-rank (MPI) coverage gap — **closed for the fullstack layer**
+### 4.5 Multi-rank (MPI) coverage gap — **closed for the fullstack layer and one regression deck**
 
 Originally, all CI tests ran as a single MPI process: the test harnesses
 assumed local = global (plain `matmul` on distributed arrays), leaving the
@@ -164,22 +165,28 @@ from the last process), and the `vac_greens`/`vac_3d` suites now also run
 under `mpirun -n 2` and `-n 4` in every CI leg — covering BLACS grids 1×2
 and 2×2, block-cyclic G/H with block size 64, `vec_dis2loc` gathers and
 multi-process ScaLAPACK LU solves, with results identical to the
-single-process runs. Remaining gap: the *regression* decks (full PB3D
-executable) are still single-process.
+single-process runs. Of the *regression* decks (full PB3D executable),
+`cbm18a_fixed_bnd` (HELENA, fixed boundary) also runs on 2 and 4 processes in
+the `fullstack` and `coverage` jobs, whose PETSc has MUMPS, and its eigenvalue
+must agree with the one-process run to 1e-6. Remaining gap: every other deck
+that ends with an eigenvalue, among them all with a free boundary or a VMEC
+equilibrium, and POST run on one process.
 
 ## 5. Roadmap (ordered)
 
 1. ~~**Rank-agnostic fullstack tests + multi-rank CI rows.**~~ **Done** (see
    §4.5): the vacuum test harnesses assert on globally gathered quantities
    and the distributed suites are registered at `-n 1, 2, 4` via `mpirun`
-   in CTest. Follow-up: a multi-process regression deck.
+   in CTest. A multi-process regression deck (`cbm18a_fixed_bnd_np2`, `_np4`)
+   runs in CI. Follow-up: decks with a free boundary or a VMEC equilibrium.
 2. ~~**Legacy-test conversion**~~ **Done**: `test_splines` and
    `test_calc_int_vol` are fullstack suites (`splines`, `calc_int_vol`);
    `test_calc_D2_smooth` remains (ldebug-only symbol).
-3. ~~**Warning burn-down**~~ **Done to 124** (see §4.3): vendored code
+3. ~~**Warning burn-down**~~ **Done to 62** (see §4.3): vendored code
    silenced with `-w`, all unused-symbol categories fixed. Remaining:
-   review the 113 `-Wmaybe-uninitialized` case by case and the 11
-   interface-constrained unused dummies; when a module reaches zero,
+   review the 48 `-Wmaybe-uninitialized` case by case and the 11
+   interface-constrained unused dummies, and the 2 `-Wcompare-reals` and the
+   1 `-Wfunction-elimination`; when a module reaches zero,
    consider `-Werror`-listing it.
 4. **Fortitude ratchet**: ~~clean `OB`, gate it~~ **done** (blocking
    `--select=OB` step in the `lint` job); next `C003` (45), gate; style
@@ -196,7 +203,8 @@ executable) are still single-process.
 7. ~~**Sanitizer job**~~ **Done**: the `sanitize` CI job runs the unit
    layer under `-fsanitize=address,undefined` with all findings fatal;
    full-stack ASAN under MPI remains noisy — nightly at most.
-8. ~~**Docs gate**~~ **Done**: the 374 Doxygen warnings are baselined in
+8. ~~**Docs gate**~~ **Done**: the 171 Doxygen warnings (Doxygen 1.15.0,
+   27 November 2026) are baselined in
    `.github/doxygen-warnings-baseline.txt` and ratcheted like the compiler
    warnings; publishing the HTML artifact to GitHub Pages remains optional
    follow-up.

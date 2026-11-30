@@ -402,7 +402,7 @@ jobs:
 
       # ratchet on the Doxygen warning count, like the compiler-warning
       # baseline: the count may never rise, and the baseline should be
-      # lowered when it falls (baseline established with doxygen 1.9.8)
+      # lowered when it falls (171 counted with doxygen 1.15.0)
       - name: Build reference documentation
         run: |
           doxygen Doxyfile
