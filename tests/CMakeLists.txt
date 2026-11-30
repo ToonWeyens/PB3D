@@ -469,8 +469,8 @@ if(TARGET PB3D AND PB3D_FIXTURE_DIR)
                 TIMEOUT 300)
         endif()
         # multi-process consistency of the eigenvalue (issue #4: the 2e-5 shift of
-        # redistribute_var sat inside the 1e-3 anchor tolerance); opt-in because
-        # more than one process needs a distributed LU inside PETSc
+        # redistribute_var sat inside the 1e-3 anchor tolerance); on by default
+        # only when PETSc has a distributed LU, which more than one process needs
         if(PB3D_TEST_MPI_REGRESSION AND MPIEXEC_EXECUTABLE)
             foreach(np IN ITEMS 2 4)
                 add_test(NAME regression_cbm18a_fixed_bnd_np${np}

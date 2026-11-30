@@ -274,11 +274,14 @@ with the fixes of issue #4, steps 2 to 4, and are asserted to 1e-3 since):
   rule in `redistribute_var` (30 October 2026); before, it shifted by 2e-5
   because the overlap of two process ranges was filled from the lower rank's
   ghost region.
-- `cbm18a_fixed_bnd_np2`, `_np4` (opt-in, `-DPB3D_TEST_MPI_REGRESSION=ON`):
-  the same deck with one process and under `mpirun -n 2` / `-n 4`, eigenvalues
-  required to agree to 1e-6. Needs a distributed LU in PETSc (MUMPS or
-  SuperLU_DIST), which the Snellius build has and the CI and macOS builds do
-  not; the 1e-3 anchor rows cannot see a decomposition-dependent shift.
+- `cbm18a_fixed_bnd_np2`, `_np4`: the same deck with one process and under
+  `mpirun -n 2` / `-n 4`, eigenvalues required to agree to 1e-6; the 1e-3
+  anchor rows cannot see a decomposition-dependent shift. These two rows need
+  a distributed LU in PETSc (MUMPS or SuperLU_DIST). They are on by default
+  when PETSc has one, and `-DPB3D_TEST_MPI_REGRESSION=ON` or `OFF` overrides
+  that. They run in the CI jobs `fullstack` and `coverage` (Ubuntu's PETSc
+  3.19 has MUMPS), on Snellius, and on macOS with the Spack environment of
+  `spack.yaml`.
 - `cbm18a_X_grid_styles`: the symmetric matrices `PV_0`, `PV_2`, `KV_0`
   and `KV_2` have one entry for the two complex conjugate elements of a pair
   of Fourier modes, and every routine has to take it to be the same one of
@@ -489,10 +492,9 @@ uv run fortitude check --select=OB Modules/ tests/unit tests/fullstack PB3D.f90 
   magnitude of `vac%res` as it enters the SLEPc boundary condition
   (`set_BC_2`).
 - Full-stack tests for grid and equilibrium quantities.
-- Multi-process *end-to-end* regression runs in CI: the full-stack suites
-  run at 2 and 4 processes everywhere, the regression decks are
-  single-process in CI (its PETSc has no distributed LU; macOS has an
-  `mpirun` launcher crash in Homebrew OpenMPI 5's prte). The opt-in
-  `cbm18a_fixed_bnd_np2`/`_np4` rows run on Snellius. The external-code
-  comparison of the free boundary exists since step 3 (`circ_eps005_free_bnd`
-  against MISHKA).
+- Multi-process *end-to-end* runs of the other regression decks. Of the decks
+  that end with an eigenvalue, only `cbm18a_fixed_bnd` (HELENA, fixed
+  boundary) also runs on 2 and 4 processes; the others, among them all with a
+  free boundary or a VMEC equilibrium, and POST run on one process. The
+  external-code comparison of the free boundary exists since step 3
+  (`circ_eps005_free_bnd` against MISHKA).

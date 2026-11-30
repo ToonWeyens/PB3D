@@ -240,9 +240,8 @@ in 69.6 s and 18/18 in 84.0 s.
   shifted operator. PETSc's built-in LU is sequential only, so with 2 or 4
   processes every run aborts in `EPSSolve` with "Could not locate a solver
   type for factorization type LU and matrix type mpibaij" (PB3D reports it
-  as error code 92 from `get_solution`). The Mac's Spack PETSc is
-  `~mumps ~superlu-dist`, and `mpirun` crashes on the Mac (Homebrew OpenMPI
-  5), so this was never visible there. The recipe builds PETSc with
+  as error code 92 from `get_solution`). On the Mac, the Spack environment of
+  `spack.yaml` builds PETSc with MUMPS. The recipe builds PETSc with
   `--download-mumps --download-parmetis --download-metis`; PETSc then picks
   MUMPS by itself for distributed LU, no PB3D change needed. Since 20
   November 2026 CMake reads `petscconf.h` and warns when the PETSc it finds
